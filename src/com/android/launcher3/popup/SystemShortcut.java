@@ -610,6 +610,48 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
         }
     }
 
+    /** Shortcut to open an app in an Edge Launcher freeform window. */
+    public static class FreeformShortcut<T extends ActivityContext> extends SystemShortcut<T> {
+
+        private final String mPackageName;
+        private final ComponentName mComponentName;
+        private final int mUserId;
+
+        public FreeformShortcut(T target, ItemInfo itemInfo, View originalView) {
+            super(R.drawable.ic_freeform_button, R.string.freeform, target,
+                    itemInfo, originalView);
+            mPackageName = itemInfo.getTargetComponent().getPackageName();
+            mComponentName = itemInfo.getTargetComponent();
+            mUserId = originalView.getContext().getUserId();
+	}
+
+        @Override
+        public void onClick(View view) {
+            if (mPackageName != null) {
+                startLmoFreeform(view.getContext());
+                AbstractFloatingView.closeAllOpenViews(((ActivityContext) mTarget));
+            }
+        }
+
+        private void startLmoFreeform(Context context) {
+            final Intent intent = new Intent("com.libremobileos.freeform.START_FREEFORM")
+                    .setPackage("com.libremobileos.freeform")
+                    .putExtra("packageName", mPackageName)
+                    .putExtra("activityName", mComponentName.getClassName())
+                    .putExtra("userId", mUserId);
+            context.sendBroadcast(intent);
+        }
+    }
+
+    public static final Factory<ActivityContext> FREEFORM =
+            (activity, itemInfo, originalView) -> {
+                // Only offer the freeform for launchable app icons.
+                if (itemInfo.itemType != LauncherSettings.Favorites.ITEM_TYPE_APPLICATION) {
+                    return null;
+                }
+                return new FreeformShortcut<>(activity, itemInfo, originalView);
+            };
+
     public static final Factory<ActivityContext> APP_LOCK =
             (activity, itemInfo, originalView) -> {
                 if (!android.security.Flags.appLockApis()) {

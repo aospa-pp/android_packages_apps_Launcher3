@@ -32,6 +32,8 @@
     -->
 
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Permission required to start apps in LMOFreeform windows. -->
+    <uses-permission android:name="com.libremobileos.permission.START_FREEFORM" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.SET_WALLPAPER_HINTS" />
     <uses-permission android:name="android.permission.BIND_APPWIDGET" />
