@@ -37,6 +37,7 @@ import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APP_GROUP
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_FOLDER
 import com.android.launcher3.LauncherSettings.Favorites.TABLE_NAME
 import com.android.launcher3.LauncherSettings.Favorites._ID
+import com.android.launcher3.Utilities
 import com.android.launcher3.automation.AutomationRepository
 import com.android.launcher3.backuprestore.LauncherRestoreEventLogger.RestoreError
 import com.android.launcher3.folder.Folder
@@ -60,6 +61,7 @@ import com.android.launcher3.model.data.WorkspaceItemInfo
 import com.android.launcher3.pm.PackageInstallInfo
 import com.android.launcher3.pm.UserManagerState
 import com.android.launcher3.provider.LauncherDbUtils.asSequence
+import com.android.launcher3.qsb.SmartspaceCustomWidget
 import com.android.launcher3.shortcuts.ShortcutKey
 import com.android.launcher3.shortcuts.ShortcutRequest
 import com.android.launcher3.util.ApiWrapper
@@ -523,6 +525,14 @@ class WorkspaceItemProcessor(
      */
     private fun processWidget() {
         val component = ComponentName.unflattenFromString(c.appWidgetProvider!!)!!
+        if (
+            component.packageName == LauncherAppWidgetProviderInfo.CUSTOM_WIDGET_PACKAGE &&
+                component.className == SmartspaceCustomWidget.id &&
+                !Utilities.showSmartspace(context)
+        ) {
+            // The row stays in the database, so switching the pref back on restores it.
+            return
+        }
         val appWidgetInfo = LauncherAppWidgetInfo(c.appWidgetId, component)
         c.applyCommonProperties(appWidgetInfo)
         appWidgetInfo.spanX = c.spanX

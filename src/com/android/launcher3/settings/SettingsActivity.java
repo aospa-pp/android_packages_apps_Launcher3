@@ -146,6 +146,8 @@ public class SettingsActivity extends CollapsingToolbarBaseActivity
         } else if (Utilities.KEY_ALLAPPS_SUGGESTIONS.equals(key)
                 || Utilities.KEY_HOTSEAT_SUGGESTIONS.equals(key)) {
             LauncherAppState.getInstance(this).getModel().forceReload("app_suggestions_changed");
+        } else if (Utilities.KEY_SMARTSPACE.equals(key)) {
+            LauncherAppState.getInstance(this).getModel().forceReload("smartspace_changed");
         }
     }
 
