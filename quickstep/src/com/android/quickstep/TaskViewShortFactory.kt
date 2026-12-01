@@ -42,30 +42,6 @@ interface TaskViewShortFactory {
 
     fun showForDesktopTask() = false
 
-    class RemoveTaskSystemShortcut(
-        iconResId: Int,
-        textResId: Int,
-        container: RecentsViewContainer,
-        private val taskView: TaskView,
-    ) :
-        SystemShortcut<ActivityContext>(
-            iconResId,
-            textResId,
-            container,
-            taskView.itemInfo,
-            taskView,
-        ) {
-        override fun onClick(view: View) {
-            val recentsView = taskView.recentsView ?: return
-            dismissTaskMenuView()
-            recentsView.dismissTaskView(taskView, /* removeTask= */ true)
-            mTarget.statsLogManager
-                .logger()
-                .withItemInfo(taskView.itemInfo)
-                .log(LauncherEvent.LAUNCHER_SYSTEM_SHORTCUT_CLOSE_APP_TAP)
-        }
-    }
-
     companion object {
         /** Returns menu options associated with TaskView. */
         fun getEnabledShortcuts(taskView: TaskView) =
@@ -75,31 +51,6 @@ interface TaskViewShortFactory {
                 .filter { taskView !is DesktopTaskView || it.showForDesktopTask() }
                 .flatMap { it.getShortcuts(containerFromContext(taskView.context), taskView) }
 
-        private val REMOVE_TASK: TaskViewShortFactory =
-            object : TaskViewShortFactory {
-                override fun getShortcuts(
-                    container: RecentsViewContainer,
-                    taskView: TaskView,
-                ): List<SystemShortcut<ActivityContext>> {
-                    val recentsView = taskView.recentsView ?: return emptyList()
-                    if (!recentsView.canRemoveTaskView(taskView)) {
-                        return emptyList()
-                    }
-                    return listOf<SystemShortcut<ActivityContext>>(
-                        RemoveTaskSystemShortcut(
-                            R.drawable.ic_remove_task_option,
-                            R.string.recent_task_option_remove_task,
-                            container,
-                            taskView,
-                        )
-                    )
-                }
-
-                override fun showForGroupedTask() = true
-
-                override fun showForDesktopTask() = true
-            }
-
-        private val TASK_VIEW_MENU_OPTIONS: Array<TaskViewShortFactory> = arrayOf(REMOVE_TASK)
+        private val TASK_VIEW_MENU_OPTIONS: Array<TaskViewShortFactory> = arrayOf()
     }
 }
