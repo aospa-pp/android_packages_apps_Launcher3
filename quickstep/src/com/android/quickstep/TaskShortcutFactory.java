@@ -560,6 +560,47 @@ public interface TaskShortcutFactory {
         }
     };
 
+    TaskShortcutFactory LMO_FREEFORM = new TaskShortcutFactory() {
+        @Override
+        public List<SystemShortcut> getShortcuts(RecentsViewContainer container,
+                TaskContainer taskContainer) {
+            ItemInfo itemInfo = taskContainer.getItemInfo();
+            ComponentName component = itemInfo != null ? itemInfo.getTargetComponent() : null;
+            if (component == null) {
+                return null;
+            }
+            return Collections.singletonList(new LmoFreeformShortcut(container, taskContainer));
+        }
+    };
+
+    class LmoFreeformShortcut extends SystemShortcut<RecentsViewContainer> {
+
+        private static final String LMO_FREEFORM_PACKAGE = "com.libremobileos.freeform";
+
+        private final TaskContainer mTaskContainer;
+
+        public LmoFreeformShortcut(RecentsViewContainer container, TaskContainer taskContainer) {
+            super(R.drawable.ic_freeform_button, R.string.freeform, container,
+                    taskContainer.getItemInfo(), taskContainer.getTaskView());
+            mTaskContainer = taskContainer;
+        }
+
+        @Override
+        public void onClick(View view) {
+            dismissTaskMenuView();
+            ItemInfo itemInfo = mTaskContainer.getItemInfo();
+            ComponentName component = itemInfo.getTargetComponent();
+            Task task = mTaskContainer.getTask();
+            Intent intent = new Intent("com.libremobileos.freeform.START_FREEFORM")
+                    .setPackage(LMO_FREEFORM_PACKAGE)
+                    .putExtra("packageName", component.getPackageName())
+                    .putExtra("activityName", component.getClassName())
+                    .putExtra("userId", task != null ? task.key.userId : 0)
+                    .putExtra("taskId", task != null ? task.key.id : -1);
+            mTarget.asContext().sendBroadcast(intent);
+        }
+    };
+
     TaskShortcutFactory KILL_APP = new TaskShortcutFactory() {
         @Override
         public List<SystemShortcut> getShortcuts(RecentsViewContainer container,

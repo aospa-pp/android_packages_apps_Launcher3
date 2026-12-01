@@ -350,6 +350,7 @@ object TaskOverlayModule {
             TaskShortcutFactory.SCREENSHOT,
             TaskShortcutFactory.MODAL,
             TaskShortcutFactory.BUBBLE,
+            TaskShortcutFactory.LMO_FREEFORM,
         )
 }
 
