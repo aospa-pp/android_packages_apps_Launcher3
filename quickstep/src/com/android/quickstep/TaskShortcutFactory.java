@@ -27,6 +27,7 @@ import android.app.ActivityManagerNative;
 import android.app.ActivityOptions;
 import android.app.IActivityManager;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.os.Handler;
@@ -48,6 +49,7 @@ import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.R;
 import com.android.launcher3.SecondaryDropTarget;
 import com.android.launcher3.logging.StatsLogManager.LauncherEvent;
+import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.popup.SystemShortcut;
 import com.android.launcher3.popup.SystemShortcut.AppInfo;
 import com.android.launcher3.util.InstantAppResolver;
@@ -58,6 +60,8 @@ import com.android.quickstep.views.GroupedTaskView;
 import com.android.quickstep.views.RecentsView;
 import com.android.quickstep.views.RecentsViewContainer;
 import com.android.quickstep.views.TaskContainer;
+import com.android.wm.shell.shared.bubbles.BubbleFlagHelper;
+import com.android.wm.shell.shared.bubbles.logging.EntryPoint;
 import com.android.quickstep.views.TaskView;
 import com.android.systemui.shared.recents.model.Task;
 import com.android.systemui.shared.recents.view.AppTransitionAnimationSpecCompat;
@@ -515,6 +519,44 @@ public interface TaskShortcutFactory {
                     taskContainer.getOverlay().getModalStateSystemShortcut(
                             taskContainer.getItemInfo(), taskContainer.getTaskView());
             return createSingletonShortcutList(modalStateSystemShortcut);
+        }
+    };
+
+    TaskShortcutFactory BUBBLE = new TaskShortcutFactory() {
+        @Override
+        public List<SystemShortcut> getShortcuts(RecentsViewContainer container,
+                TaskContainer taskContainer) {
+            ItemInfo itemInfo = taskContainer.getItemInfo();
+            if (itemInfo == null
+                    || itemInfo.getIntent() == null
+                    || !(container instanceof SystemShortcut.BubbleActivityStarter)
+                    || !BubbleFlagHelper.enableCreateAnyBubble()) {
+                return null;
+            }
+            return Collections.singletonList(new BubbleSystemShortcut(container, taskContainer));
+        }
+    };
+
+    class BubbleSystemShortcut extends SystemShortcut<RecentsViewContainer> {
+
+        private final TaskContainer mTaskContainer;
+
+        public BubbleSystemShortcut(RecentsViewContainer container, TaskContainer taskContainer) {
+            super(R.drawable.ic_bubble_button, R.string.bubble, container,
+                    taskContainer.getItemInfo(), taskContainer.getTaskView());
+            mTaskContainer = taskContainer;
+        }
+
+        @Override
+        public void onClick(View view) {
+            dismissTaskMenuView();
+            ItemInfo itemInfo = mTaskContainer.getItemInfo();
+            Intent intent = new Intent(itemInfo.getIntent());
+            if (intent.getPackage() == null) {
+                intent.setPackage(itemInfo.getTargetPackage());
+            }
+            ((BubbleActivityStarter) mTarget).showAppBubble(intent, itemInfo.user,
+                    EntryPoint.LAUNCHER_ICON_MENU);
         }
     };
 
